@@ -8,10 +8,26 @@
 import SwiftUI
 
 @main
-struct Time_TailsApp: App {
+struct TimeTailsApp: App {
+    @StateObject private var logManager = StudyLogManager()
+    @State private var showIntro = true
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                if showIntro {
+                    IntroView(showIntro: $showIntro)
+                        .transition(.opacity)
+                } else {
+                    MainTabView() // <-- ✅ Use the tabbed view here
+                        .environmentObject(logManager)
+                        .transition(.opacity)
+                }
+            }
+            .onAppear {
+                ReminderManager.shared.requestPermission()
+            }
+            .animation(.easeInOut(duration: 0.5), value: showIntro)
         }
     }
 }
